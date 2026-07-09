@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube - Tablet Remake</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #0f0f0f;
+            --text-secondary: #606060;
+            --border-color: #e5e5e5;
+            --hover-color: #f2f2f2;
+            --chip-bg: #f2f2f2;
+            --chip-active-bg: #0f0f0f;
+            --chip-active-text: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Roboto", "Arial", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            background: var(--bg-color);
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-btn {
+            display: none;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .back-btn.visible {
+            display: block;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .logo img {
+            height: 20px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .header-icon:hover {
+            background-color: var(--hover-color);
+        }
+
+        .badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background-color: #cc0000;
+            color: white;
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .container {
+            display: flex;
+            margin-top: 56px;
+            height: calc(100vh - 56px - 64px); /* Account for top header and bottom nav */
+        }
+
+        /* --- SIDEBAR --- */
+        sidebar {
+            width: 240px;
+            background: var(--bg-color);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-heading {
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .sidebar-heading span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: var(--hover-color);
+        }
+
+        .sidebar-item img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* --- CONTENT AREA --- */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg-color);
+        }
+
+        /* --- CHIPS / FILTERS --- */
+        .chips-wrapper {
+            position: sticky;
+            top: -16px;
+            background: var(--bg-color);
+            z-index: 10;
+            padding: 8px 0 16px 0;
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .chips-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background-color: var(--chip-bg);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background-color: var(--chip-active-bg);
+            color: var(--chip-active-text);
+        }
+
+        /* --- VIDEO FEED GRID --- */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px 16px;
+        }
+
+        .video-card {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .thumbnail-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #ccc;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .thumbnail-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-time {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            font-size: 12px;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .video-info-block {
+            display: flex;
+            gap: 12px;
+        }
+
+        .channel-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #ddd;
+            object-fit: cover;
+        }
+
+        .video-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-meta {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* --- SHORTS OVERLAY VIEW --- */
+        #shorts-view {
+            display: none;
+            position: fixed;
+            top: 56px;
+            left: 0;
+            right: 0;
+            bottom: 64px;
+            background: #000;
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .shorts-player-container {
+            width: 100%;
+            max-width: 420px;
+            height: 95%;
+            position: relative;
+            background: #111;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .shorts-video-placeholder {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .shorts-overlay-ui {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            color: white;
+            z-index: 2;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+        }
+
+        .shorts-sidebar-actions {
+            position: absolute;
+            right: 12px;
+            bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            color: white;
+            z-index: 2;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            gap: 4px;
+        }
+
+        .action-item span {
+            font-size: 12px;
+        }
+
+        /* --- "YOU" CHANNEL PAGE --- */
+        #you-view {
+            display: none;
+        }
+
+        .channel-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .channel-header-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        .channel-header-info h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .channel-handle-stats {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .channel-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            background-color: var(--chip-bg);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .channel-tabs {
+            display: flex;
+            gap: 24px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 12px 4px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .tab.active {
+            color: var(--text-color);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #0f0f0f;
+            border-radius: 3px 3px 0 0;
+        }
+
+        /* --- BOTTOM NAVIGATION BAR --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: var(--bg-color);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 10px;
+            cursor: pointer;
+            flex: 1;
+            height: 100%;
+        }
+
+        .nav-item .material-icons-outlined {
+            font-size: 24px;
+        }
+
+        .nav-item.active {
+            font-weight: bold;
+        }
+
+        .nav-item-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        /* --- POPUP / BOTTOM SHEET --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 200;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .bottom-sheet {
+            background: var(--bg-color);
+            width: 100%;
+            border-radius: 16px 16px 0 0;
+            padding: 8px 0 24px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            animation: slideUp 0.25s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px 16px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .close-sheet {
+            cursor: pointer;
+        }
+
+        .sheet-options {
+            display: flex;
+            justify-content: space-around;
+            padding: 24px 16px;
+        }
+
+        .sheet-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .sheet-icon-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--chip-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sheet-icon-circle .material-icons-outlined {
+            font-size: 28px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <button class="back-btn" id="back-btn" onclick="goHome()">
+                <span class="material-icons-outlined">arrow_back</span>
+            </button>
+            <div class="logo" onclick="goHome()">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" alt="YouTube Logo">
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="header-icon"><span class="material-icons-outlined">connected_tv</span></div>
+            <div class="header-icon">
+                <span class="material-icons-outlined">notifications</span>
+                <div class="badge">9+</div>
+            </div>
+            <div class="header-icon"><span class="material-icons-outlined">search</span></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <sidebar>
+            <div class="sidebar-heading">Most relevant <span>expand_more</span></div>
+            <a class="sidebar-item active" onclick="goHome()">
+                <span class="material-icons-outlined">home</span> Home
+            </a>
+            <div class="sidebar-heading">Subscriptions</div>
+            <div class="sidebar-item"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ssniper" alt="Avatar"> SSSniperWolf</div>
+            <div class="sidebar-item"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=tom" alt="Avatar"> Tom King</div>
+            <div class="sidebar-item"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=proton" alt="Avatar"> Proton Plays Roblox</div>
+            <div class="sidebar-item"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=digital" alt="Avatar"> DigitalNex</div>
+            <div class="sidebar-item"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=preston" alt="Avatar"> PrestonGamez</div>
+        </sidebar>
+
+        <div class="main-content">
+            
+            <div id="home-view">
+                <div class="chips-wrapper">
+                    <div class="chip active">All</div>
+                    <div class="chip">Today</div>
+                    <div class="chip">Videos</div>
+                    <div class="chip">Shorts</div>
+                    <div class="chip">Live</div>
+                    <div class="chip">Podcasts</div>
+                    <div class="chip">Gaming</div>
+                    <div class="chip">Candy</div>
+                </div>
+
+                <div class="video-grid">
+                    <div class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?q=80&w=600" alt="Roblox Content">
+                            <div class="video-time">17:49</div>
+                        </div>
+                        <div class="video-info-block">
+                            <img class="channel-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=preston" alt="Channel">
+                            <div class="video-details">
+                                <div class="video-title">Roblox Mukbang is SATISFYING!</div>
+                                <div class="video-meta">PrestonGamez • 9K views • 3 hours ago</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=600" alt="Tech">
+                            <div class="video-time">21:09</div>
+                        </div>
+                        <div class="video-info-block">
+                            <img class="channel-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=brianna" alt="Channel">
+                            <div class="video-details">
+                                <div class="video-title">Eating The Most Satisfying ROBLOX ASMR Food..</div>
+                                <div class="video-meta">BriannaPlayz • 1.2M views • 2 days ago</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?q=80&w=600" alt="News">
+                            <div class="video-time">Upcoming</div>
+                        </div>
+                        <div class="video-info-block">
+                            <img class="channel-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=earth" alt="Channel">
+                            <div class="video-details">
+                                <div class="video-title">July 8, 2026 - Way Back Wednesday: Interview with Grant Cameron - Part 2</div>
+                                <div class="video-meta">Earthfiles • Premieres 7/8/26, 8:30 PM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="shorts-view">
+                <div class="shorts-player-container">
+                    <img class="shorts-video-placeholder" src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=500" alt="Forging Factory">
+                    <div class="shorts-overlay-ui">
+                        <h3>@insidfactory</h3>
+                        <p>Inside the factory Forging Quality Steel Takes More Than Fire #processing</p>
+                    </div>
+                    <div class="shorts-sidebar-actions">
+                        <div class="action-item"><span class="material-icons-outlined">thumb_up</span><span>5.6M</span></div>
+                        <div class="action-item"><span class="material-icons-outlined">comment</span><span>19K</span></div>
+                        <div class="action-item"><span class="material-icons-outlined">reply</span><span>Share</span></div>
+                        <div class="action-item"><span class="material-icons-outlined">sync</span><span>Remix</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="you-view">
+                <div class="channel-header">
+                    <img class="channel-header-avatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=jere" alt="Chimp Avatar">
+                    <div class="channel-header-info">
+                        <h1>Jere Jay Hegstrom</h1>
+                        <div class="channel-handle-stats">@jerejayhegstrom2311 • 11 subscribers • 27 videos</div>
+                        <div class="channel-buttons">
+                            <button class="btn"><span class="material-icons-outlined">analytics</span> Analytics</button>
+                            <button class="btn"><span class="material-icons-outlined">edit</span> Edit Channel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="channel-tabs">
+                    <div class="tab active">Home</div>
+                    <div class="tab">Videos</div>
+                    <div class="tab">Shorts</div>
+                    <div class="tab">Playlists</div>
+                    <div class="tab">Posts</div>
+                </div>
+
+                <h3>For You</h3>
+                <div class="video-grid" style="margin-top: 16px;">
+                    <div class="video-card">
+                        <div class="thumbnail-container" style="background:#555;">
+                            <div class="video-time">0:50</div>
+                        </div>
+                        <div class="video-details">
+                            <div class="video-title">August 12, 2020</div>
+                            <div class="video-meta">15 views • 5 years ago</div>
+                        </div>
+                    </div>
+                    <div class="video-card">
+                        <div class="thumbnail-container" style="background:#666;">
+                            <div class="video-time">9:39</div>
+                        </div>
+                        <div class="video-details">
+                            <div class="video-title">How to make fluffy slime</div>
+                            <div class="video-meta">18 views • 8 years ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+            <span class="material-icons-outlined">home</span>
+            Home
+        </div>
+        <div class="nav-item" id="nav-shorts" onclick="switchTab('shorts')">
+            <span class="material-icons-outlined">bolt</span>
+            Shorts
+        </div>
+        <div class="nav-item" onclick="toggleCreateSheet()">
+            <span class="material-icons-outlined" style="font-size: 36px;">add_circle_outline</span>
+        </div>
+        <div class="nav-item" id="nav-subs" onclick="alert('Subscriptions Feed Functional Template')">
+            <span class="material-icons-outlined">subscriptions</span>
+            Subscriptions
+        </div>
+        <div class="nav-item" id="nav-you" onclick="switchTab('you')">
+            <img class="nav-item-avatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=jere" alt="You">
+            You
+        </div>
+    </nav>
+
+    <div class="modal-overlay" id="create-sheet" onclick="toggleCreateSheet()">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <span>Create</span>
+                <span class="material-icons-outlined close-sheet" onclick="toggleCreateSheet()">close</span>
+            </div>
+            <div class="sheet-options">
+                <div class="sheet-option" onclick="alert('Upload system triggered'); toggleCreateSheet();">
+                    <div class="sheet-icon-circle"><span class="material-icons-outlined">slideshow</span></div>
+                    <span>Video</span>
+                </div>
+                <div class="sheet-option" onclick="triggerLiveEligibility()">
+                    <div class="sheet-icon-circle"><span class="material-icons-outlined">sensors</span></div>
+                    <span>Live</span>
+                </div>
+                <div class="sheet-option" onclick="alert('Create Post Template Action'); toggleCreateSheet();">
+                    <div class="sheet-icon-circle"><span class="material-icons-outlined">edit_note</span></div>
+                    <span>Post</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(viewName) {
+            // Hide all sub views
+            document.getElementById('home-view').style.display = 'none';
+            document.getElementById('shorts-view').style.display = 'none';
+            document.getElementById('you-view').style.display = 'none';
+            
+            // Remove active style from global navigation components
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.getElementById('back-btn').classList.remove('visible');
+
+            if (viewName === 'home') {
+                document.getElementById('home-view').style.display = 'block';
+                document.getElementById('nav-home').classList.add('active');
+            } else if (viewName === 'shorts') {
+                document.getElementById('shorts-view').style.display = 'flex';
+                document.getElementById('nav-shorts').classList.add('active');
+            } else if (viewName === 'you') {
+                document.getElementById('you-view').style.display = 'block';
+                document.getElementById('nav-you').classList.add('active');
+                document.getElementById('back-btn').classList.add('visible');
+            }
+        }
+
+        function goHome() {
+            switchTab('home');
+        }
+
+        function toggleCreateSheet() {
+            const sheet = document.getElementById('create-sheet');
+            if (sheet.style.display === 'flex') {
+                sheet.style.display = 'none';
+            } else {
+                sheet.style.display = 'flex';
+            }
+        }
+
+        function triggerLiveEligibility() {
+            toggleCreateSheet();
+            alert("Eligibility\n\nYour channel does not meet our eligibility requirements for live streaming.");
+        }
+    </script>
+</body>
+</html>
